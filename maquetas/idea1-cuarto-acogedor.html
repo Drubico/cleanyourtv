@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuarto acogedor</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#100d22;font-family:Nunito,sans-serif}
+  #stage{position:relative;width:1280px;height:720px;
+    background:radial-gradient(ellipse 70% 60% at 50% 52%,#2d2754 0%,#1a1636 55%,#0e0b1f 100%)}
+  #scene{position:absolute;left:0;top:0}
+  .top{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;color:#efeaff}
+  .left,.right{display:flex;align-items:center;gap:18px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#ff6f91);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+  .pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:700;font-size:16px}
+  .time{font-weight:900;font-size:28px;letter-spacing:.5px}
+  .date{font-weight:700;font-size:16px;opacity:.7}
+  .icon{width:26px;height:26px;opacity:.85}
+  .info{position:absolute;left:56px;bottom:52px;color:#fff}
+  .info .kicker{font-weight:800;font-size:15px;letter-spacing:3px;opacity:.6;text-transform:uppercase}
+  .info .name{font-weight:900;font-size:60px;line-height:1.05;margin:4px 0 8px;text-shadow:0 0 28px rgba(255,60,60,.55)}
+  .info .hint{font-weight:700;font-size:18px;opacity:.75}
+  .keys{position:absolute;right:48px;bottom:54px;display:flex;gap:22px;color:#e9e4ff;font-weight:700;font-size:17px;opacity:.8}
+  .keys span b{display:inline-block;min-width:30px;padding:3px 8px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,.14);text-align:center;font-weight:900}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene" width="1280" height="720" viewBox="0 0 1280 720"></svg>
+  <div class="top">
+    <div class="left">
+      <div class="avatar"></div>
+      <div class="pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Tienda</div>
+    </div>
+    <div class="right">
+      <div style="text-align:right"><div class="time">11:04 p.&nbsp;m.</div><div class="date">Martes 1 de diciembre</div></div>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </div>
+  </div>
+  <div class="info">
+    <div class="kicker">La tele de la sala</div>
+    <div class="name">YouTube</div>
+    <div class="hint">Pulsa OK para abrir</div>
+  </div>
+  <div class="keys"><span><b>◀ ▶</b>Moverte</span><span><b>OK</b>Abrir</span></div>
+</div>
+<script>
+const S=31, C=Math.cos(Math.PI/6)*S, H=S/2, OX=652, OY=336;
+const P=(x,y,z)=>[OX+(x-y)*C, OY+(x+y)*H-z*S];
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function shade(hex,f){let n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255];const t=f<0?0:255,p=Math.abs(f);
+  c=c.map(v=>Math.round((t-v)*p+v));return `rgb(${c})`;}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const out=[];
+const poly=(p,fill,extra='')=>out.push(`<polygon points="${pts(p)}" fill="${fill}" ${extra}/>`);
+function box(x,y,z,w,d,h,col,o={}){
+  const st=o.line?`stroke="${o.line}" stroke-width="0.8" stroke-linejoin="round"`:'';
+  poly([P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)],o.fy||shade(col,-0.06),st);
+  poly([P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)],o.fx||shade(col,-0.24),st);
+  poly([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],o.top||shade(col,0.14),st);
+}
+const planeX=(X0,Yf,Zt)=>`matrix(${C},${-H},0,${S},${OX+(X0-Yf)*C},${OY+(X0+Yf)*H-S*Zt})`;
+const planeY=(Y0,Xl,Zt)=>`matrix(${C},${H},0,${S},${OX+(Xl-Y0)*C},${OY+(Xl+Y0)*H-S*Zt})`;
+const planeZ=Z0=>`matrix(${C},${H},${-C},${H},${OX},${OY-Z0*S})`;
+const g=(t,inner,extra='')=>out.push(`<g transform="${t}" ${extra}>${inner}</g>`);
+function cyl(x,y,z,r1,r2,h,body,topc,extra=''){ // r1 bottom, r2 top
+  const b=P(x,y,z),t=P(x,y,z+h),k=1.4142;
+  const rb=[r1*C*k,r1*H*k],rt=[r2*C*k,r2*H*k];
+  out.push(`<path d="M${b[0]-rb[0]},${b[1]} A${rb[0]},${rb[1]} 0 0 0 ${b[0]+rb[0]},${b[1]} L${t[0]+rt[0]},${t[1]} L${t[0]-rt[0]},${t[1]} Z" fill="${body}" ${extra}/>`);
+  out.push(`<ellipse cx="${t[0]}" cy="${t[1]}" rx="${rt[0]}" ry="${rt[1]}" fill="${topc}"/>`);
+  return {t,rt,b,rb};
+}
+
+out.push(`<defs>
+ <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+ <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="glowRed" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#ff3030" flood-opacity="1"/><feDropShadow dx="0" dy="0" stdDeviation="16" flood-color="#ff2020" flood-opacity=".7"/></filter>
+ <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#ffd27a" flood-opacity=".9"/></filter>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16204f"/><stop offset=".65" stop-color="#3b3a86"/><stop offset="1" stop-color="#b8648a"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4a3d"/><stop offset="1" stop-color="#b3101e"/></linearGradient>
+ <linearGradient id="poster" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a52"/><stop offset="1" stop-color="#1e6fb3"/></linearGradient>
+ <radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3a3a" stop-opacity=".55"/><stop offset="1" stop-color="#ff3a3a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6cf" stop-opacity=".8"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></radialGradient>
+</defs>`);
+
+// stars in the background
+for(let i=0;i<90;i++){const x=rnd()*1280,y=rnd()*720,r=rnd()*1.4+.3;out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${(rnd()*.35+.08).toFixed(2)}"/>`);}
+// shadow under the diorama
+{const c=P(10,10,-0.6);out.push(`<ellipse cx="${c[0]}" cy="${c[1]-30}" rx="300" ry="52" fill="#000" opacity=".55" filter="url(#blur30)"/>`);}
+
+// walls and floor
+box(-0.5,-0.5,-0.6,0.5,10.5,7.6,'#d6be9f',{fx:'#cdb497',fy:'#9c8167',top:'#efe1cc'});
+box(0,-0.5,-0.6,10,0.5,7.6,'#e3cfb5',{fy:'#e2cdb2',fx:'#9c8167',top:'#efe1cc'});
+box(0,0,-0.6,10,10,0.6,'#9a6542',{top:'#a06a45',fy:'#6e4329',fx:'#5a3520'});
+// wallpaper stripes
+let st='';for(let u=0.2;u<10;u+=0.7)st+=`<rect x="${u}" y="0" width="0.28" height="7" fill="#fff" opacity=".07"/>`;
+g(planeX(0,10,7),st);g(planeY(0,0,7),st);
+// wainscot on both walls
+g(planeX(0,10,7),`<rect x="0" y="5.1" width="10" height="1.9" fill="#b9946f" opacity=".55"/><rect x="0" y="5.05" width="10" height="0.1" fill="#f6ead8"/>`);
+g(planeY(0,0,7),`<rect x="0" y="5.1" width="10" height="1.9" fill="#c4a07b" opacity=".5"/><rect x="0" y="5.05" width="10" height="0.1" fill="#f6ead8"/>`);
+// floor planks
+let pl='';for(let y=0.8;y<10;y+=0.8){pl+=`<line x1="0" y1="${y}" x2="10" y2="${y}" stroke="#7a4b2e" stroke-width="0.04"/>`;
+  for(let x=(y*3.7)%2.6;x<10;x+=2.6)pl+=`<line x1="${x}" y1="${y-0.8}" x2="${x}" y2="${y}" stroke="#7a4b2e" stroke-width="0.03"/>`;}
+g(planeZ(0),pl);
+
+// fairy lights along both walls
+function lights(plane){let path='M0.2,0.55',bulbs='';const cols=['#ffd36e','#ff8f6b','#9fe3ff','#ffd36e','#c3a6ff'];
+  for(let i=0;i<=20;i++){const u=0.2+i*0.48,w=0.55+Math.sin((i%5)/4*Math.PI)*0.32;path+=` L${u},${w}`;
+    bulbs+=`<circle cx="${u}" cy="${w+0.08}" r="0.09" fill="${cols[i%5]}"/>`;}
+  g(plane,`<path d="${path}" fill="none" stroke="#3b2a20" stroke-width="0.03"/><g filter="url(#soft)">${bulbs}</g>`);}
+lights(planeX(0,10,7));lights(planeY(0,0,7));
+
+// window with night sky (right wall)
+{let w=`<rect x="0" y="0" width="3.4" height="3" fill="url(#sky)"/>`;
+ for(let i=0;i<26;i++)w+=`<circle cx="${(rnd()*3.3+.05).toFixed(2)}" cy="${(rnd()*1.8+.05).toFixed(2)}" r="${(rnd()*.03+.015).toFixed(3)}" fill="#fff" opacity="${(rnd()*.6+.4).toFixed(2)}"/>`;
+ w+=`<circle cx="2.45" cy="0.75" r="0.75" fill="url(#moon)"/><circle cx="2.45" cy="0.75" r="0.3" fill="#fff3c4"/><circle cx="2.57" cy="0.68" r="0.25" fill="#3a3a85" opacity=".0"/>`;
+ // skyline
+ let x=0;while(x<3.4){const bw=rnd()*.35+.22,bh=rnd()*.7+.35;w+=`<rect x="${x}" y="${3-bh}" width="${bw}" height="${bh}" fill="#151432"/>`;
+   for(let wy=3-bh+.1;wy<2.95;wy+=.16)for(let wx=x+.05;wx<x+bw-.06;wx+=.11)if(rnd()<.35)w+=`<rect x="${wx}" y="${wy}" width=".05" height=".07" fill="#ffd77a" opacity=".85"/>`;
+   x+=bw+.03;}
+ w+=`<rect x="0" y="0" width="3.4" height="3" fill="none" stroke="#f4e8d6" stroke-width="0.14"/><line x1="1.7" y1="0" x2="1.7" y2="3" stroke="#f4e8d6" stroke-width="0.1"/><line x1="0" y1="1.5" x2="3.4" y2="1.5" stroke="#f4e8d6" stroke-width="0.08"/>`;
+ // curtains + rod
+ w+=`<rect x="-0.75" y="-0.32" width="4.9" height="0.08" fill="#3a2a22"/>`;
+ for(const cx of[-0.62,3.2]){w+=`<path d="M${cx},-0.25 h0.82 v3.5 q-0.41,0.12 -0.82,0 z" fill="#3f6f6a"/>`;for(let f=0.16;f<0.8;f+=0.2)w+=`<line x1="${cx+f}" y1="-0.2" x2="${cx+f}" y2="3.2" stroke="#2c524e" stroke-width="0.05"/>`;}
+ g(planeY(0,5.2,6.2),w);
+ box(5.0,0,3.05,3.8,0.32,0.14,'#f1e4d0');
+}
+// Disney+ poster (right wall)
+{let p=`<rect x="0" y="0" width="1.35" height="1.85" fill="#f4e8d6"/><rect x="0.1" y="0.1" width="1.15" height="1.65" fill="url(#poster)"/>`;
+ for(let i=0;i<16;i++)p+=`<circle cx="${(rnd()*1.05+.15).toFixed(2)}" cy="${(rnd()*1.0+.15).toFixed(2)}" r="0.018" fill="#fff"/>`;
+ p+=`<path d="M0.2,1.15 Q0.7,0.35 1.2,0.75" fill="none" stroke="#bfe9ff" stroke-width="0.04"/><circle cx="1.2" cy="0.75" r="0.06" fill="#fff"/>`;
+ p+=`<text x="0.675" y="1.55" font-family="Nunito" font-weight="900" font-size="0.26" fill="#fff" text-anchor="middle">Disney+</text>`;
+ g(planeY(0,3.45,6.25),p);}
+
+// frames on left wall
+g(planeX(0,10,7),`<rect x="2.6" y="1.3" width="1.1" height="0.85" fill="#f4e8d6"/><rect x="2.68" y="1.38" width="0.94" height="0.69" fill="#e98f6e"/><circle cx="3.3" cy="1.62" r="0.14" fill="#ffd36e"/><path d="M2.68,2.07 L3.05,1.7 L3.4,2.07 Z" fill="#5d8b6a"/>
+  <rect x="4.05" y="1.05" width="0.85" height="1.1" fill="#f4e8d6"/><rect x="4.12" y="1.12" width="0.71" height="0.96" fill="#6aa6a0"/><circle cx="4.47" cy="1.6" r="0.22" fill="#f6e2b6"/>`);
+
+// rug + light pool from the TV
+g(planeZ(0.005),`<rect x="2.6" y="3.7" width="5.6" height="4.6" rx="0.5" fill="#b65543"/><rect x="2.85" y="3.95" width="5.1" height="4.1" rx="0.35" fill="none" stroke="#f0c78a" stroke-width="0.09" stroke-dasharray="0.25 0.12"/><rect x="3.3" y="4.4" width="4.2" height="3.2" rx="0.2" fill="#c96a4f"/>`);
+g(planeZ(0.01),`<ellipse cx="2.9" cy="4.4" rx="2.6" ry="2.4" fill="url(#pool)"/>`,'style="mix-blend-mode:screen"');
+
+// bookshelf (Jellyfin)
+box(0.2,0.3,0,1.05,1.7,4.4,'#7a5233');
+{let b=`<rect x="0.08" y="0.1" width="1.54" height="4.2" fill="#3f2616"/>`;
+ const cols=['#aa5cc3','#00a4dc','#6b4cc9','#3d8fd6','#d06fb8','#f2c14e','#5bc0a8','#e86f51','#8c7ae6'];
+ for(const sy of[1.15,2.2,3.25,4.3]){b+=`<rect x="0.05" y="${sy-0.02}" width="1.6" height="0.1" fill="#9a6a43"/>`;
+   let x=0.13;while(x<1.5){const w=rnd()*.06+.09,h=rnd()*.25+.62;b+=`<rect x="${x.toFixed(2)}" y="${(sy-0.02-h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" fill="${cols[Math.floor(rnd()*cols.length)]}"/>`;x+=w+.015;}}
+ g(planeX(1.25,2.0,4.4),b);}
+// Liss TV: small retro TV on top of the bookshelf
+box(0.32,0.55,4.4,0.8,1.15,0.82,'#e0d6c2');
+g(planeX(1.12,1.7,5.22),`<rect x="0.12" y="0.1" width="0.8" height="0.6" rx="0.1" fill="#222"/><g transform="translate(0.17,0.15)">${['#e8e8e8','#f2d43c','#3cc7d9','#3ccf5a','#d54bc9','#df3b3b','#2c49c9'].map((c,i)=>`<rect x="${i*0.1}" y="0" width="0.1" height="0.5" fill="${c}"/>`).join('')}</g><circle cx="1.02" cy="0.25" r="0.05" fill="#7a6a55"/><circle cx="1.02" cy="0.45" r="0.05" fill="#7a6a55"/>`);
+{const a=P(0.72,1.1,5.22);out.push(`<path d="M${a[0]},${a[1]} l-16,-26 M${a[0]},${a[1]} l14,-24" stroke="#555" stroke-width="2" stroke-linecap="round"/>`);}
+
+// arcade (Kick)
+box(1.95,0.3,0,1.3,1.15,3.55,'#17191c');
+g(planeY(1.45,1.95,3.55),`<rect x="0" y="0.08" width="1.3" height="0.38" fill="#53fc18"/><text x="0.65" y="0.37" font-family="Nunito" font-weight="900" font-size="0.27" text-anchor="middle" fill="#0b0b0b">KICK</text>
+ <rect x="0.13" y="0.6" width="1.04" height="0.95" fill="#0a1a08"/><rect x="0.2" y="0.67" width="0.9" height="0.81" fill="#123d0c"/>
+ <rect x="0.3" y="1.3" width="0.7" height="0.05" fill="#53fc18"/><rect x="0.55" y="0.85" width="0.14" height="0.14" fill="#53fc18"/><rect x="0.35" y="1.0" width="0.1" height="0.1" fill="#b6ff9a"/><rect x="0.85" y="0.95" width="0.1" height="0.1" fill="#b6ff9a"/>
+ <rect x="0.05" y="1.75" width="1.2" height="0.35" fill="#2a2d31"/><circle cx="0.3" cy="1.92" r="0.07" fill="#ff4d6d"/><circle cx="0.75" cy="1.9" r="0.06" fill="#53fc18"/><circle cx="0.95" cy="1.94" r="0.06" fill="#ffd34d"/>
+ <rect x="0.5" y="2.5" width="0.3" height="0.4" fill="#2a2d31"/><rect x="0.6" y="2.58" width="0.1" height="0.22" fill="#53fc18" opacity=".8"/>`);
+g(planeX(3.25,1.45,3.55),`<path d="M0,0.3 L1.15,0.9 L1.15,1.3 L0,0.7 Z" fill="#53fc18" opacity=".9"/>`);
+{const c=P(2.6,1.45,2.6);out.push(`<circle cx="${c[0]}" cy="${c[1]}" r="60" fill="#53fc18" opacity=".12" filter="url(#blur30)"/>`);}
+
+// sofa
+const so='#d29a3c';
+box(4.4,0.3,0,5.0,2.0,0.85,so);box(4.4,0.3,0.85,5.0,0.55,1.15,so);box(4.4,0.3,0.85,0.55,2.0,0.55,so);
+box(4.95,0.85,0.85,1.95,1.42,0.3,'#e3ad52');box(6.9,0.85,0.85,1.95,1.42,0.3,'#e3ad52');
+box(5.15,0.86,1.15,0.9,0.28,0.72,'#3f6f6a');box(7.85,0.86,1.15,0.85,0.28,0.68,'#c95f4a');
+box(8.85,0.3,0.85,0.55,2.0,0.55,so);
+
+// floor lamp
+box(9.25,2.75,0,0.5,0.5,0.07,'#2c2c30');box(9.45,2.95,0.07,0.1,0.1,3.55,'#2c2c30');
+{const t=P(9.5,3.0,4.25),b=P(9.5,3.0,3.45);
+ out.push(`<circle cx="${b[0]}" cy="${b[1]}" r="140" fill="url(#warm)"/>`);
+ out.push(`<path d="M${t[0]-15},${t[1]} L${b[0]-27},${b[1]} A27,12 0 0 0 ${b[0]+27},${b[1]} L${t[0]+15},${t[1]} Z" fill="#f7dfae" filter="url(#soft)"/><ellipse cx="${t[0]}" cy="${t[1]}" rx="15" ry="6" fill="#e9c98a"/>`);}
+
+// TV + cabinet (YouTube, selected)
+box(0.3,2.4,0,1.3,4.0,1.15,'#6b4428');
+g(planeX(1.6,6.4,1.15),`<rect x="0.2" y="0.2" width="1.7" height="0.75" fill="none" stroke="#4e2f1a" stroke-width="0.05"/><rect x="2.1" y="0.2" width="1.7" height="0.75" fill="none" stroke="#4e2f1a" stroke-width="0.05"/><circle cx="1.05" cy="0.57" r="0.06" fill="#d9b27c"/><circle cx="2.95" cy="0.57" r="0.06" fill="#d9b27c"/>`);
+box(0.85,4.05,1.15,0.3,0.7,0.12,'#1d1d22');
+out.push('<g filter="url(#glowRed)">');
+box(0.62,2.5,1.27,0.22,3.9,2.25,'#1c1c21');
+g(planeX(0.84,6.4,3.52),`<rect x="0.1" y="0.1" width="3.7" height="2.05" fill="url(#screen)"/><path d="M1.68,0.68 L2.38,1.12 L1.68,1.56 Z" fill="#fff"/><rect x="0.3" y="1.82" width="3.3" height="0.07" fill="#fff" opacity=".35"/><rect x="0.3" y="1.82" width="1.4" height="0.07" fill="#fff"/>`);
+out.push('</g>');
+
+// coffee table with popcorn (Max) and controller (Twitch)
+for(const [lx,ly] of [[3.95,4.75],[6.5,4.75],[3.95,6.35],[6.5,6.35]])box(lx,ly,0,0.15,0.15,0.55,'#8a5a35');
+box(3.8,4.6,0.55,3.0,2.0,0.15,'#bd8758');
+{const r=cyl(4.55,5.35,0.7,0.3,0.4,0.62,'#f4efe6','#f6e3a8');
+ // stripes
+ const k=1.4142;let s='';for(let i=-2;i<=2;i++){const fb=i/2.6,ft=i/2.6;s+=`<path d="M${r.b[0]+fb*r.rb[0]-4},${r.b[1]+Math.sqrt(1-fb*fb)*r.rb[1]} L${r.t[0]+ft*r.rt[0]-5},${r.t[1]+Math.sqrt(1-ft*ft)*r.rt[1]} L${r.t[0]+ft*r.rt[0]+3},${r.t[1]+Math.sqrt(1-ft*ft)*r.rt[1]} L${r.b[0]+fb*r.rb[0]+2},${r.b[1]+Math.sqrt(1-fb*fb)*r.rb[1]} Z" fill="#5a2fd0"/>`;}
+ out.push(s);
+ let pc='';for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,d=rnd();pc+=`<circle cx="${r.t[0]+Math.cos(a)*d*r.rt[0]*.85}" cy="${r.t[1]-3+Math.sin(a)*d*r.rt[1]*.8-rnd()*5}" r="${(rnd()*2+3.2).toFixed(1)}" fill="${rnd()<.5?'#fff6d8':'#f5dc94'}"/>`;}
+ out.push(pc);}
+g(planeZ(0.66),`<path d="M5.6,5.55 h0.9 a0.28,0.28 0 0 1 0.2,0.48 l-0.1,0.16 a0.18,0.18 0 0 1 -0.3,-0.04 l-0.08,-0.12 h-0.44 l-0.08,0.12 a0.18,0.18 0 0 1 -0.3,0.04 l-0.1,-0.16 a0.28,0.28 0 0 1 0.2,-0.48 z" fill="#5d2ea8"/>`);
+g(planeZ(0.72),`<path d="M5.6,5.55 h0.9 a0.28,0.28 0 0 1 0.2,0.48 l-0.1,0.16 a0.18,0.18 0 0 1 -0.3,-0.04 l-0.08,-0.12 h-0.44 l-0.08,0.12 a0.18,0.18 0 0 1 -0.3,0.04 l-0.1,-0.16 a0.28,0.28 0 0 1 0.2,-0.48 z" fill="#9146ff"/><circle cx="5.78" cy="5.78" r="0.07" fill="#e7dcff"/><circle cx="6.4" cy="5.72" r="0.045" fill="#e7dcff"/><circle cx="6.5" cy="5.84" r="0.045" fill="#e7dcff"/>`);
+// mug
+cyl(6.35,4.95,0.7,0.14,0.14,0.3,'#3f6f6a','#2a1a12');
+
+// pouf
+cyl(9.0,6.6,0,0.7,0.68,0.72,'#4f8a83','#62a199');
+// plant
+{cyl(1.2,8.7,0,0.32,0.42,0.6,'#c46a45','#5a3a24');const t=P(1.2,8.7,0.6);
+ const lv=[[-30,-38,-35],[-8,-58,-5],[16,-44,30],[28,-22,55],[-34,-16,-60],[4,-34,10]];
+ out.push(lv.map(([dx,dy,r])=>`<ellipse cx="${t[0]+dx}" cy="${t[1]+dy}" rx="9" ry="24" transform="rotate(${r} ${t[0]+dx} ${t[1]+dy})" fill="${r%20?'#4c9a5f':'#3d7f4e'}"/>`).join(''));}
+
+// labels
+function tag(x,y,z,txt,col){const p=P(x,y,z);const w=txt.length*8.6+26;
+  out.push(`<g transform="translate(${p[0]-w/2},${p[1]-15})"><rect width="${w}" height="28" rx="14" fill="rgba(15,12,32,.72)" stroke="${col}" stroke-opacity=".7" stroke-width="1.5"/><circle cx="13" cy="14" r="4" fill="${col}"/><text x="${w/2+5}" y="19" font-family="Nunito" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">${txt}</text></g>`);}
+tag(0.8,1.1,6.45,'Liss TV','#ffb36b');
+tag(2.05,2.15,0.25,'Jellyfin','#aa5cc3');
+tag(2.6,0.9,4.95,'Kick','#53fc18');
+tag(4.1,0.0,7.25,'Disney+','#4fb3ff');
+tag(3.55,5.95,1.75,'Max','#7d5cff');
+tag(6.4,6.75,0,'Twitch','#9146ff');
+// selected callout above the TV
+{const p=P(0.73,4.45,4.15);out.push(`<g transform="translate(${p[0]-70},${p[1]-58})"><rect width="140" height="44" rx="22" fill="#fff"/><path d="M60,43 L70,55 L80,43 Z" fill="#fff"/><text x="70" y="29" font-family="Nunito" font-weight="900" font-size="20" fill="#e3261f" text-anchor="middle">YouTube</text></g>`);}
+
+document.getElementById('scene').innerHTML=out.join('');
+</script>
+</body>
+</html>

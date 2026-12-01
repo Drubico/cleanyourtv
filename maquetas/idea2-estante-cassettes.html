@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estante de cassettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Permanent+Marker&family=Share+Tech+Mono&family=Nunito:wght@700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#1b1310;font-family:Nunito,sans-serif}
+  #stage{position:relative;width:1280px;height:720px;overflow:hidden;
+    background:
+      radial-gradient(ellipse 55% 60% at 50% 30%,rgba(255,170,90,.20),rgba(0,0,0,0) 70%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 22px,rgba(0,0,0,0) 22px 44px),
+      linear-gradient(#2a1d17,#1a120e)}
+  .top{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;color:#f6eadc;z-index:5}
+  .left,.right{display:flex;align-items:center;gap:18px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#ff6f91);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+  .pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:800;font-size:16px}
+  .date{font-weight:800;font-size:17px;opacity:.8}
+  .icon{width:26px;height:26px;opacity:.85}
+
+  .cubby{position:absolute;left:84px;top:96px;width:1112px;height:410px;box-sizing:border-box;
+    border:16px solid #6e4429;border-bottom:none;border-radius:6px 6px 0 0;
+    background:radial-gradient(ellipse 30% 70% at 50% 60%,rgba(255,190,120,.16),rgba(0,0,0,0) 70%),linear-gradient(#1a100b,#2b1b12);
+    box-shadow:inset 0 26px 50px rgba(0,0,0,.75),inset 0 -10px 30px rgba(0,0,0,.4),0 0 0 2px #4d2d1a}
+  .plank{position:absolute;left:70px;top:504px;width:1140px;height:30px;border-radius:4px;
+    background:linear-gradient(#a56c41,#7b4b2b 60%,#5c361e);box-shadow:0 14px 26px rgba(0,0,0,.6)}
+  .row{position:absolute;left:100px;width:1080px;bottom:216px;display:flex;align-items:flex-end;justify-content:center;gap:7px}
+
+  .spine{position:relative;width:58px;height:318px;border-radius:3px;overflow:hidden;
+    box-shadow:inset 5px 0 0 rgba(255,255,255,.08),inset -6px 0 0 rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.5)}
+  .spine .t{position:absolute;left:0;right:0;top:58px;bottom:44px;display:flex;align-items:center;justify-content:center;
+    writing-mode:vertical-rl;font-family:Anton;font-size:31px;letter-spacing:3px;color:#fff}
+  .spine .vhs{position:absolute;left:8px;right:8px;bottom:12px;height:20px;border-radius:3px;background:#fff;color:#111;
+    font:900 11px/20px Nunito;text-align:center;letter-spacing:1px;font-style:italic}
+  .spine .cap{position:absolute;left:0;right:0;top:0;height:46px}
+
+  .disney{background:linear-gradient(#0a1342,#16348a)}
+  .disney .cap{background:linear-gradient(90deg,#0bd1d1,#2a7bff)}
+  .disney::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/14px 17px;opacity:.35}
+  .max{background:linear-gradient(#08081a,#2b1ed6)}
+  .max .cap{background:repeating-linear-gradient(0deg,#c9c9ff 0 3px,#2b1ed6 3px 7px)}
+  .kick{background:#0c0d0e}
+  .kick .cap{background:repeating-linear-gradient(135deg,#53fc18 0 8px,#0c0d0e 8px 16px)}
+  .kick .t{color:#53fc18}
+  .twitch{background:#9146ff}
+  .twitch .cap{background:#2a0f5c}
+  .twitch .bands{position:absolute;left:0;right:0;bottom:44px;height:34px;background:linear-gradient(#ffcf3f 0 33%,#ff7a3d 33% 66%,#ff3d7f 66%)}
+  .twitch .t{bottom:86px}
+
+  .home{background:linear-gradient(90deg,#181818,#0d0d0d 70%,#1f1f1f)}
+  .home .label{position:absolute;left:7px;right:7px;top:34px;bottom:34px;border-radius:2px;
+    background:repeating-linear-gradient(0deg,#f4efe2 0 21px,#cfd8ea 21px 22px);display:flex;align-items:center;justify-content:center}
+  .home .label span{writing-mode:vertical-rl;font-family:"Permanent Marker";font-size:23px;letter-spacing:1px;transform:rotate(1.5deg)}
+  .home .reel{position:absolute;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#2c2c2c;box-shadow:inset 0 0 0 3px #111}
+
+  .cover{position:relative;width:232px;height:404px;margin:0 10px;border-radius:4px;overflow:hidden;
+    transform:translateY(-4px) rotate(-1.5deg);
+    background:linear-gradient(160deg,#ff3b2f,#c2121a 60%,#8f0c12);
+    box-shadow:0 28px 40px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.9),0 0 46px 10px rgba(255,60,50,.45)}
+  .cover .band{position:absolute;left:0;right:0;top:0;height:38px;background:#101010;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff;font:900 12px Nunito;letter-spacing:1px}
+  .cover .vhs{background:#fff;color:#111;border-radius:4px;padding:2px 8px;font-style:italic;font-size:14px}
+  .cover .sun{position:absolute;left:36px;top:70px;width:160px;height:160px;border-radius:50%;
+    background:linear-gradient(#ffe36b,#ff9a3c 55%,#ff5a6e);
+    -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 58%,#000 58% 66%,transparent 66% 72%,#000 72% 79%,transparent 79% 85%,#000 85% 91%,transparent 91%)}
+  .cover .play{position:absolute;left:94px;top:118px;width:0;height:0;border-left:58px solid #fff;border-top:34px solid transparent;border-bottom:34px solid transparent;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+  .cover .title{position:absolute;left:0;right:0;top:246px;text-align:center;font-family:"Archivo Black";font-size:42px;color:#fff;letter-spacing:-1px;text-shadow:0 4px 0 #6d070c}
+  .cover .tag{position:absolute;left:0;right:0;top:298px;text-align:center;font-family:"Permanent Marker";font-size:22px;color:#ffe36b;transform:rotate(-3deg)}
+  .cover .foot{position:absolute;left:0;right:0;bottom:0;height:36px;background:#101010;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ddd;font:800 10px Nunito;letter-spacing:1px}
+  .cover .rate{background:#ffe36b;color:#111;padding:3px 6px;border-radius:3px}
+  .cover .sticker{position:absolute;right:-8px;top:46px;width:86px;height:40px;background:#fff;transform:rotate(8deg);border-radius:3px;
+    font:900 9px/1.1 Nunito;color:#c2121a;padding:5px 7px;box-sizing:border-box;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .cover .sticker i{display:block;margin-top:3px;height:9px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 6px)}
+  .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 35%),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 4px);pointer-events:none}
+
+  .stack{display:flex;flex-direction:column;justify-content:flex-end;margin-right:26px}
+  .lying{width:188px;height:34px;border-radius:3px;margin-top:3px;box-shadow:inset 0 3px 0 rgba(255,255,255,.08),inset 0 -4px 0 rgba(0,0,0,.3),0 4px 6px rgba(0,0,0,.4);
+    font:16px/34px "Permanent Marker";text-align:center;color:#222}
+  .cactus{position:relative;width:70px;height:120px;margin-left:30px}
+  .cactus .pot{position:absolute;bottom:0;left:8px;width:54px;height:44px;background:linear-gradient(90deg,#c4673f,#a9532f);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+  .cactus .body{position:absolute;bottom:40px;left:22px;width:26px;height:72px;border-radius:14px 14px 4px 4px;background:linear-gradient(90deg,#5aa86b,#3e8150)}
+  .cactus .arm{position:absolute;bottom:72px;left:46px;width:14px;height:30px;border-radius:8px;background:#4f9a60}
+  .cactus .arm2{position:absolute;bottom:62px;left:10px;width:13px;height:24px;border-radius:8px;background:#4f9a60}
+  .polaroid{width:62px;height:74px;background:#f3efe6;margin-left:10px;transform:rotate(-7deg);padding:6px 6px 16px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  .polaroid div{width:100%;height:100%;background:linear-gradient(#ffb36b,#ff6f91 60%,#5a3a6e)}
+
+  .vcr{position:absolute;left:340px;top:568px;width:600px;height:96px;border-radius:10px;
+    background:linear-gradient(#3a3a40,#202024 40%,#151518);box-shadow:0 18px 30px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.12)}
+  .vcr .slot{position:absolute;left:28px;top:22px;width:250px;height:34px;border-radius:4px;background:linear-gradient(#0c0c0d,#1c1c1f);box-shadow:inset 0 2px 4px rgba(0,0,0,.9)}
+  .vcr .slot::after{content:"";position:absolute;left:10px;right:10px;top:15px;height:2px;background:#2d2d31}
+  .vcr .brand{position:absolute;left:28px;top:66px;color:#9a9aa3;font:800 10px Nunito;letter-spacing:3px}
+  .vcr .vfd{position:absolute;left:304px;top:16px;width:176px;height:58px;border-radius:5px;background:#03120c;box-shadow:inset 0 0 0 2px #0b2a1d}
+  .vcr .clock{position:absolute;left:14px;top:4px;font:42px/50px "Share Tech Mono";color:#5dffb0;text-shadow:0 0 10px rgba(93,255,176,.8)}
+  .vcr .pm{position:absolute;right:12px;top:10px;font:13px "Share Tech Mono";color:#5dffb0;text-shadow:0 0 8px rgba(93,255,176,.8)}
+  .vcr .ch{position:absolute;right:12px;bottom:9px;font:13px "Share Tech Mono";color:#5dffb0;opacity:.75}
+  .vcr .btns{position:absolute;right:22px;top:24px;display:grid;grid-template-columns:repeat(3,24px);gap:8px}
+  .vcr .btns i{height:14px;border-radius:3px;background:#3b3b42;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4)}
+  .vcr .led{position:absolute;right:30px;top:66px;width:8px;height:8px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
+
+  .keys{position:absolute;right:48px;bottom:26px;display:flex;gap:22px;color:#f1e6d8;font-weight:800;font-size:17px;opacity:.85}
+  .keys b{display:inline-block;min-width:30px;padding:3px 8px;margin-right:8px;border-radius:8px;background:rgba(255,255,255,.14);text-align:center;font-weight:900}
+  .now{position:absolute;left:48px;bottom:30px;color:#f1e6d8;font-weight:800;font-size:17px;opacity:.85}
+  .now b{color:#ff6a5f}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">
+    <div class="left">
+      <div class="avatar"></div>
+      <div class="pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Tienda</div>
+    </div>
+    <div class="right">
+      <div class="date">Martes 1 de diciembre</div>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </div>
+  </div>
+
+  <div class="cubby"></div>
+  <div class="row">
+    <div class="stack">
+      <div class="lying" style="background:#e9e2cf">Cumpleaños '98</div>
+      <div class="lying" style="background:#2b6cb0;color:#fff;font-family:Anton;letter-spacing:3px;font-size:17px">VIDEO 120</div>
+      <div class="lying" style="background:#f2c14e">Vacaciones</div>
+    </div>
+    <div class="spine home"><div class="reel" style="top:12px"></div><div class="label"><span style="color:#6b3fd1">Jellyfin · mis pelis</span></div><div class="reel" style="bottom:12px"></div></div>
+    <div class="spine disney"><div class="cap"></div><div class="t">DISNEY+</div><div class="vhs">VHS</div></div>
+    <div class="spine max"><div class="cap"></div><div class="t">MAX</div><div class="vhs">VHS</div></div>
+    <div class="cover">
+      <div class="band"><span class="vhs">VHS</span><span>HI-FI STEREO</span></div>
+      <div class="sticker">VIDEOCLUB DRUBICO<br>Nº 003<i></i></div>
+      <div class="sun"></div>
+      <div class="play"></div>
+      <div class="title">YouTube</div>
+      <div class="tag">¡Videos sin fin!</div>
+      <div class="foot"><span class="rate">TODO PÚBLICO</span><span>NTSC · 120 MIN</span></div>
+    </div>
+    <div class="spine kick"><div class="cap"></div><div class="t">KICK</div><div class="vhs">VHS</div></div>
+    <div class="spine twitch"><div class="cap"></div><div class="t">TWITCH</div><div class="bands"></div><div class="vhs">VHS</div></div>
+    <div class="spine home"><div class="reel" style="top:12px"></div><div class="label"><span style="color:#d8551f">Liss TV en vivo</span></div><div class="reel" style="bottom:12px"></div></div>
+    <div class="cactus"><div class="arm2"></div><div class="body"></div><div class="arm"></div><div class="pot"></div></div>
+    <div class="polaroid"><div></div></div>
+  </div>
+  <div class="plank"></div>
+
+  <div class="vcr">
+    <div class="slot"></div>
+    <div class="brand">VIDEO CASSETTE RECORDER</div>
+    <div class="vfd"><div class="clock">11:04</div><div class="pm">PM</div><div class="ch">CH 03</div></div>
+    <div class="btns"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="led"></div>
+  </div>
+
+  <div class="now">Elegido: <b>YouTube</b></div>
+  <div class="keys"><span><b>◀ ▶</b>Elegir</span><span><b>OK</b>Meter el cassette</span></div>
+</div>
+</body>
+</html>
