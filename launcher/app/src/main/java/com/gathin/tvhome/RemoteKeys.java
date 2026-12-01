@@ -35,7 +35,8 @@ import java.util.regex.Pattern;
  * A target of "input:<input id>" switches to that TV input (an HDMI port) instead of opening an app, a target
  * of "inputs" opens the input switcher, for a remote whose source button sends a key Android does not map,
  * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library) does that action, and
- * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say).
+ * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say), and
+ * "action:<intent action>" starts that action (TCL's picture panel: action:android.settings.DISPLAY_SETTINGS).
  */
 final class RemoteKeys {
 
@@ -129,8 +130,9 @@ final class RemoteKeys {
     /**
      * scancode -> package, from the "scan:490:com.wbd.hbomax" entries of the same list. For remotes that send
      * several app buttons as one keycode and tell them apart by scancode (Sony BRAVIA: YouTube, Prime Video and
-     * Disney+ are all keycode 196, scancodes 485, 490 and 491). Find it with `getevent -lt` while pressing the
-     * button: the EV_KEY code, in hex. Other entries are skipped; for a scancode listed twice the last entry wins.
+     * Disney+ are all keycode 196, scancodes 485, 490 and 491). Find it with `getevent -t` while pressing the
+     * button: the EV_KEY code, the hex number after 0001 on its line, which this list takes in decimal (01ea is 490).
+     * Other entries are skipped; for a scancode listed twice the last entry wins.
      */
     static Map<Integer, String> parseAppScancodes(Iterable<String> entries) {
         Map<Integer, String> keys = new HashMap<>();
@@ -438,6 +440,13 @@ final class RemoteKeys {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (ActivityNotFoundException ignored) {
             }
+            return;
+        }
+        if (pkg.startsWith("action:")) {
+            // An intent action, for vendor screens that close themselves unless opened by action, e.g.
+            // "action:android.settings.DISPLAY_SETTINGS" for TCL's picture panel (com.tcl.settings/.PictureActivity).
+            String action = pkg.substring("action:".length()).trim();
+            if (!action.isEmpty()) start(ctx, new Intent(action));
             return;
         }
         String guide = guidePackage(pkg);
